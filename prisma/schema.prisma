@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Core threat analysis models
+model Report {
+  id              Int              @id @default(autoincrement())
+  url             String?
+  textContent     String?          @map("text_content")
+  sourceType      SourceType       @default(EMAIL) @map("source_type")
+  metadata        Json?            // Additional context (headers, sender info, etc.)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  
+  // ML Analysis Results
+  predictions     Prediction[]
+  textAnalysis    TextAnalysis?
+  visualAnalysis  VisualAnalysis?
+  domainAnalysis  DomainAnalysis?
+  threatIntel     ThreatIntel[]
+}
+
+// Multi-modal ML prediction results
+model Prediction {
+  id              Int              @id @default(autoincrement())
+  report          Report           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId        Int              @map("report_id")
+  
+  // Overall assessment
+  overallScore    Float            @map("overall_score")
+  confidence      Float            @default(0.0)
+  verdict         ThreatLevel      @default(SAFE)
+  
+  // Individual model scores
+  bertScore       Float?           @map("bert_score")
+  cnnScore        Float?           @map("cnn_score") 
+  gnnScore        Float?           @map("gnn_score")
+  ruleScore       Float?           @map("rule_score")
+  
+  // Explainability
+  riskFactors     Json?            @map("risk_factors") // Array of detected risk indicators
+  explanation     String?          // Human-readable explanation
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+  
+  @@index([overallScore])
+  @@index([verdict])
+}
+
+// BERT/RoBERTa NLP analysis results
+model TextAnalysis {
+  id              Int              @id @default(autoincrement())
+  report          Report           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId        Int              @unique @map("report_id")
+  
+  // Semantic analysis
+  sentiment       Float            // -1 to 1 (negative to positive)
+  urgencyScore    Float            @map("urgency_score") // Urgency/pressure tactics
+  trustScore      Float            @map("trust_score") // Authority/legitimacy claims
+  
+  // Content features
+  textEmbeddings  Json?            @map("text_embeddings") // BERT embeddings (compressed)
+  keyPhrases      Json?            @map("key_phrases") // Extracted suspicious phrases
+  languageQuality Float            @map("language_quality") // Grammar/spelling quality
+  
+  // Adversarial detection
+  aiGenerated     Float            @map("ai_generated") // Probability of AI generation
+  obfuscation     Float            // Text obfuscation/encoding detection
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+}
+
+// CNN visual/structural analysis results  
+model VisualAnalysis {
+  id                Int              @id @default(autoincrement())
+  report            Report           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId          Int              @unique @map("report_id")
+  
+  // URL structure analysis
+  urlComplexity     Float            @map("url_complexity")
+  domainAge         Int?             @map("domain_age") // Days since registration
+  subdomainCount    Int              @map("subdomain_count")
+  redirectCount     Int              @map("redirect_count")
+  
+  // Visual webpage analysis
+  brandSimilarity   Float?           @map("brand_similarity") // Logo/design similarity to legitimate brands
+  layoutAnomaly     Float?           @map("layout_anomaly") // Unusual DOM structure
+  formComplexity    Float?           @map("form_complexity") // Number/type of input fields
+  
+  // Technical indicators
+  sslValid          Boolean?         @map("ssl_valid")
+  httpHeaders       Json?            @map("http_headers") // Security headers analysis
+  technologies      Json?            // Detected technologies/frameworks
+  
+  createdAt         DateTime         @default(now()) @map("created_at")
+}
+
+// Graph-based domain relationship analysis
+model DomainAnalysis {
+  id                Int              @id @default(autoincrement())
+  report            Report           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId          Int              @unique @map("report_id")
+  
+  domain            String
+  
+  // Graph metrics
+  neighborhoodRisk  Float            @map("neighborhood_risk") // Risk from connected domains
+  clusterSize       Int              @map("cluster_size") // Size of domain cluster
+  infrastructureAge Float            @map("infrastructure_age") // Age of hosting infrastructure
+  
+  // WHOIS/DNS analysis
+  whoisPrivacy      Boolean          @map("whois_privacy") // Domain privacy protection
+  fastFlux          Boolean          @map("fast_flux") // Fast-flux DNS detected
+  registrarRisk     Float            @map("registrar_risk") // Registrar reputation score
+  
+  // Network analysis
+  ipReputation      Float            @map("ip_reputation") // IP address reputation
+  autonomousSystem  String?          @map("autonomous_system") // AS number/name
+  geolocation       Json?            // Geographic metadata
+  
+  createdAt         DateTime         @default(now()) @map("created_at")
+  
+  @@index([domain])
+}
+
+// Threat intelligence integration
+model ThreatIntel {
+  id              Int              @id @default(autoincrement())
+  report          Report           @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId        Int              @map("report_id")
+  
+  source          String           // MISP, OTX, VirusTotal, etc.
+  indicatorType   IndicatorType    @map("indicator_type")
+  indicatorValue  String           @map("indicator_value")
+  confidence      Float            // Source confidence level
+  severity        ThreatLevel
+  description     String?
+  
+  firstSeen       DateTime         @map("first_seen")
+  lastSeen        DateTime         @map("last_seen")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  
+  @@index([indicatorType, indicatorValue])
+  @@index([source])
+}
+
+// Domain relationship graph for GNN
+model DomainNode {
+  id              Int              @id @default(autoincrement())
+  domain          String           @unique
+  riskScore       Float            @default(0.0) @map("risk_score")
+  lastAnalyzed    DateTime?        @map("last_analyzed")
+  
+  // Node features for GNN
+  features        Json?            // Domain features (length, entropy, etc.)
+  
+  // Relationships
+  outboundEdges   DomainEdge[]     @relation("SourceDomain")
+  inboundEdges    DomainEdge[]     @relation("TargetDomain")
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  
+  @@index([riskScore])
+}
+
+// Domain relationships for GNN analysis
+model DomainEdge {
+  id              Int              @id @default(autoincrement())
+  sourceDomain    DomainNode       @relation("SourceDomain", fields: [sourceId], references: [id], onDelete: Cascade)
+  sourceId        Int              @map("source_id")
+  targetDomain    DomainNode       @relation("TargetDomain", fields: [targetId], references: [id], onDelete: Cascade) 
+  targetId        Int              @map("target_id")
+  
+  relationshipType EdgeType        @map("relationship_type")
+  weight          Float            @default(1.0)
+  metadata        Json?            // Additional relationship data
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+  
+  @@unique([sourceId, targetId, relationshipType])
+  @@index([relationshipType])
+}
+
+// ML model management and versioning
+model MLModel {
+  id              Int              @id @default(autoincrement())
+  name            String
+  version         String
+  modelType       ModelType        @map("model_type")
+  
+  // Model metadata
+  accuracy        Float?
+  precision       Float?
+  recall          Float?
+  f1Score         Float?           @map("f1_score")
+  
+  // Deployment info
+  isActive        Boolean          @default(false) @map("is_active")
+  deployedAt      DateTime?        @map("deployed_at")
+  trainedAt       DateTime         @map("trained_at")
+  
+  // Model artifacts
+  modelPath       String           @map("model_path") // File path or URL
+  configJson      Json?            @map("config_json") // Model configuration
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+  
+  @@unique([name, version])
+  @@index([modelType, isActive])
+}
+
+// Training data management for continuous learning
+model TrainingData {
+  id              Int              @id @default(autoincrement())
+  reportId        Int?             @map("report_id") // Optional link to report
+  
+  // Training sample data
+  features        Json             // Input features
+  label           ThreatLevel      // Ground truth label
+  source          DataSource       // How this label was obtained
+  confidence      Float            @default(1.0) // Label confidence
+  
+  // Metadata
+  isValidated     Boolean          @default(false) @map("is_validated")
+  validatedBy     String?          @map("validated_by") // User/system that validated
+  usedInTraining  Boolean          @default(false) @map("used_in_training")
+  
+  createdAt       DateTime         @default(now()) @map("created_at")
+  
+  @@index([label, isValidated])
+  @@index([source])
+}
+
+// Enums
+enum SourceType {
+  EMAIL
+  SMS
+  WEB
+  SOCIAL_MEDIA
+  INSTANT_MESSAGE
+}
+
+enum ThreatLevel {
+  SAFE
+  SUSPICIOUS  
+  LIKELY_PHISHING
+  CONFIRMED_PHISHING
+  MALWARE
+}
+
+enum IndicatorType {
+  URL
+  DOMAIN
+  IP
+  EMAIL
+  HASH
+  SSL_CERT
+}
+
+enum EdgeType {
+  REDIRECT
+  SUBDOMAIN
+  SAME_IP
+  SAME_REGISTRAR
+  SAME_NAMESERVER
+  CONTENT_SIMILARITY
+  WHOIS_SIMILARITY
+}
+
+enum ModelType {
+  BERT_NLP
+  CNN_VISUAL
+  GNN_GRAPH
+  ENSEMBLE
+  RULE_BASED
+}
+
+enum DataSource {
+  USER_FEEDBACK
+  THREAT_INTEL
+  HONEYPOT
+  AUTOMATED_ANALYSIS
+  EXPERT_ANNOTATION
+}

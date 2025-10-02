@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: phishshield
+      POSTGRES_USER: phishshield
+      POSTGRES_PASSWORD: secure_password_change_this
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - phishshield-network
+
+  # ML Backend (FastAPI)
+  ml-backend:
+    build: 
+      context: .
+      dockerfile: ml_backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://phishshield:secure_password_change_this@postgres:5432/phishshield
+    depends_on:
+      - postgres
+    networks:
+      - phishshield-network
+    restart: unless-stopped
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - ML_BACKEND_URL=http://ml-backend:8000
+      - DATABASE_URL=postgresql://phishshield:secure_password_change_this@postgres:5432/phishshield
+      - NEXTAUTH_URL=http://localhost:3000
+    depends_on:
+      - ml-backend
+      - postgres
+    networks:
+      - phishshield-network
+    restart: unless-stopped
+
+  # Redis (Optional - for caching)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - phishshield-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  phishshield-network:
+    driver: bridge

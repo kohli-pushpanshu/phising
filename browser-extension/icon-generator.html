@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishShield Icon Generator</title>
+  <style>
+    canvas { border: 1px solid black; margin: 5px; }
+    body { font-family: Arial, sans-serif; padding: 20px; }
+  </style>
+</head>TYPE html>
+<html>
+<head>
+    <title>PhishShield Icon Generator</title>
+</head>
+<body>
+    <h2>PhishShield Icon Generator</h2>
+    <p>This will create simple icons for the extension.</p>
+    
+    <canvas id="canvas16" width="16" height="16"></canvas>
+    <canvas id="canvas32" width="32" height="32"></canvas>
+    <canvas id="canvas48" width="48" height="48"></canvas>
+    <canvas id="canvas128" width="128" height="128"></canvas>
+    
+    <br><br>
+    <button onclick="generateIcons()">Generate Icons</button>
+    <button onclick="downloadIcons()">Download Icons</button>
+    
+    <script>
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, size, size);
+            
+            // Background circle
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2 - 2, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Shield shape
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            const centerX = size/2;
+            const centerY = size/2;
+            const shieldSize = size * 0.6;
+            
+            ctx.moveTo(centerX, centerY - shieldSize/2);
+            ctx.lineTo(centerX + shieldSize/3, centerY - shieldSize/4);
+            ctx.lineTo(centerX + shieldSize/3, centerY + shieldSize/4);
+            ctx.lineTo(centerX, centerY + shieldSize/2);
+            ctx.lineTo(centerX - shieldSize/3, centerY + shieldSize/4);
+            ctx.lineTo(centerX - shieldSize/3, centerY - shieldSize/4);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Add text if large enough
+            if (size >= 32) {
+                ctx.fillStyle = '#4CAF50';
+                ctx.font = `${size/4}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.fillText('PS', centerX, centerY + size/12);
+            }
+        }
+        
+        function generateIcons() {
+            drawIcon(document.getElementById('canvas16'), 16);
+            drawIcon(document.getElementById('canvas32'), 32);
+            drawIcon(document.getElementById('canvas48'), 48);
+            drawIcon(document.getElementById('canvas128'), 128);
+        }
+        
+        function downloadIcon(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        function downloadIcons() {
+            downloadIcon(document.getElementById('canvas16'), 'icon16.png');
+            downloadIcon(document.getElementById('canvas32'), 'icon32.png');
+            downloadIcon(document.getElementById('canvas48'), 'icon48.png');
+            downloadIcon(document.getElementById('canvas128'), 'icon128.png');
+        }
+        
+        // Auto-generate on load
+        window.onload = generateIcons;
+    </script>
+</body>
+</html>

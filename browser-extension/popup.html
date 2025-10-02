@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishShield Protection</title>
+  <style>
+    body {
+      width: 350px;
+      height: 450px;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .header {
+      padding: 20px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .tagline {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    
+    .content {
+      padding: 20px;
+    }
+    
+    .status-card {
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .threat-level {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .threat-icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+    
+    .threat-text h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    
+    .threat-text p {
+      margin: 5px 0 0 0;
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .analysis-details {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+    
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    
+    .detail-label {
+      color: #666;
+    }
+    
+    .detail-value {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #666;
+      border: 1px solid #dee2e6;
+    }
+    
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .settings-section {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .toggle.active {
+      background: #4caf50;
+    }
+    
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+    
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .safe { color: #4caf50; }
+    .suspicious { color: #ff9800; }
+    .danger { color: #f44336; }
+        .hidden { display: none; }
+      .visible { display: block; }
+    </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🛡️ PhishShield</div>
+    <div class="tagline">AI-Powered Phishing Protection</div>
+  </div>
+  
+  <div class="content">
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <div>Analyzing current page...</div>
+    </div>
+    
+    <div id="status" class="hidden">
+      <div class="status-card">
+        <div class="threat-level">
+          <div class="threat-icon" id="threatIcon">🛡️</div>
+          <div class="threat-text">
+            <h3 id="threatTitle">Page Analysis</h3>
+            <p id="threatDescription">Checking for phishing threats...</p>
+          </div>
+        </div>
+        
+        <div class="analysis-details hidden" id="analysisDetails">
+          <div class="detail-item">
+            <span class="detail-label">Risk Score:</span>
+            <span class="detail-value" id="riskScore">-</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Confidence:</span>
+            <span class="detail-value" id="confidence">-</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Analysis Time:</span>
+            <span class="detail-value" id="analysisTime">-</span>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <button class="btn btn-secondary" id="reportBtn">Report Issue</button>
+          <button class="btn btn-primary" id="detailsBtn">View Details</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <div class="setting-item">
+        <span>Real-time Protection</span>
+        <div class="toggle active" id="protectionToggle"></div>
+      </div>
+      <div class="setting-item">
+        <span>Show Notifications</span>
+        <div class="toggle active" id="notificationsToggle"></div>
+      </div>
+      <div class="setting-item">
+        <span>Auto-block Threats</span>
+        <div class="toggle" id="autoBlockToggle"></div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

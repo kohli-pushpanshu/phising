@@ -1,0 +1,6 @@
+<!-- Simple SVG icon for PhishShield -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="7" fill="#4CAF50" stroke="#2E7D32" stroke-width="1"/>
+  <path d="M8 3 L11 6 L8 9 L5 6 Z" fill="white"/>
+  <text x="8" y="13" text-anchor="middle" font-family="Arial" font-size="8" fill="white">🛡</text>
+</svg>

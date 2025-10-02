@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Site Blocked - PhishShield</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
+      color: white;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .container {
+      max-width: 600px;
+      padding: 40px;
+      text-align: center;
+    }
+    
+    .icon {
+      font-size: 80px;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+    
+    .subtitle {
+      font-size: 18px;
+      margin-bottom: 30px;
+      opacity: 0.9;
+    }
+    
+    .blocked-url {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+      margin: 30px 0;
+      word-break: break-all;
+      font-family: monospace;
+    }
+    
+    .reason {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 8px;
+      margin: 30px 0;
+      text-align: left;
+    }
+    
+    .reason h3 {
+      margin-top: 0;
+      color: #ffcdd2;
+    }
+    
+    .actions {
+      margin-top: 40px;
+    }
+    
+    .btn {
+      display: inline-block;
+      padding: 15px 30px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: white;
+      color: #d32f2f;
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .footer {
+      margin-top: 40px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+    
+    .tips {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 8px;
+      margin: 30px 0;
+      text-align: left;
+    }
+    
+    .tips h3 {
+      margin-top: 0;
+      color: #ffcdd2;
+    }
+    
+    .tips ul {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    
+    .tips li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">🛡️</div>
+    <h1>Phishing Site Blocked</h1>
+    <p class="subtitle">PhishShield has prevented you from visiting a potentially dangerous website</p>
+    
+    <div class="blocked-url">
+      <strong>Blocked URL:</strong><br>
+      <span id="blockedUrl">Loading...</span>
+    </div>
+    
+    <div class="reason">
+      <h3>🚨 Why was this blocked?</h3>
+      <div id="blockReason">Loading analysis...</div>
+    </div>
+    
+    <div class="tips">
+      <h3>💡 Stay Safe Online</h3>
+      <ul>
+        <li>Always verify URLs before entering personal information</li>
+        <li>Look for HTTPS and valid SSL certificates</li>
+        <li>Be suspicious of urgent messages asking for immediate action</li>
+        <li>Never click links in suspicious emails</li>
+        <li>When in doubt, navigate to the official website directly</li>
+      </ul>
+    </div>
+    
+    <div class="actions">
+      <button class="btn btn-primary" onclick="goBack()">
+        ← Go Back Safely
+      </button>
+      <button class="btn btn-secondary" onclick="reportFalsePositive()">
+        Report False Positive
+      </button>
+    </div>
+    
+    <div class="footer">
+      <p>Protected by PhishShield - Advanced AI-Powered Phishing Detection</p>
+      <p>If you believe this is a legitimate website, please report it to help improve our detection.</p>
+    </div>
+  </div>
+  
+  <script>
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const blockedUrl = urlParams.get('blocked');
+    const reason = urlParams.get('reason');
+    
+    // Display blocked URL
+    if (blockedUrl) {
+      document.getElementById('blockedUrl').textContent = decodeURIComponent(blockedUrl);
+    }
+    
+    // Display block reason
+    if (reason) {
+      const reasonDiv = document.getElementById('blockReason');
+      const reasons = decodeURIComponent(reason).split(', ');
+      reasonDiv.innerHTML = reasons.map(r => `• ${r}`).join('<br>');
+    }
+    
+    // Go back function
+    function goBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'about:blank';
+      }
+    }
+    
+    // Report false positive
+    function reportFalsePositive() {
+      const subject = encodeURIComponent('PhishShield False Positive Report');
+      const body = encodeURIComponent(`
+Blocked URL: ${blockedUrl || 'Unknown'}
+Reason: ${reason || 'Unknown'}
+Date: ${new Date().toISOString()}
+
+I believe this website was incorrectly blocked because:
+
+`);
+      
+      const mailtoUrl = `mailto:support@phishshield.com?subject=${subject}&body=${body}`;
+      window.open(mailtoUrl);
+    }
+    
+    // Prevent accidental navigation
+    window.addEventListener('beforeunload', function(e) {
+      e.preventDefault();
+      e.returnValue = '';
+    });
+  </script>
+</body>
+</html>
